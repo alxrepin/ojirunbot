@@ -30,6 +30,13 @@ type MealLimits struct {
 	InFlight      int
 }
 
+func (l MealLimits) For(u User) MealLimits {
+	if u.DailyMealLimit != nil {
+		l.PerUserPerDay = max(*u.DailyMealLimit, 0)
+	}
+	return l
+}
+
 type Status string
 
 const (

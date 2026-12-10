@@ -19,7 +19,7 @@ func (r *Router) startMealInput(ctx context.Context, msg tg.Message) {
 	if reached, err := r.addMeal.LimitReached(ctx, author); err != nil {
 		r.log.Warn("check daily meal limit failed", "error", err)
 	} else if reached {
-		_, _ = r.notify(ctx, msg, render.MealDailyLimit(r.addMeal.DailyLimit()), nil)
+		_, _ = r.notify(ctx, msg, render.MealDailyLimit(r.addMeal.DailyLimit(author)), nil)
 		return
 	}
 	sessionID, stalePromptID, err := r.mealInput.Begin(ctx, msg.From.ID, msg.Chat.ID)

@@ -67,7 +67,7 @@ func (r *Router) handleReadd(ctx context.Context, msg tg.Message) {
 	if reached, err := r.addMeal.LimitReached(ctx, author); err != nil {
 		r.log.Warn("check daily meal limit failed", "error", err)
 	} else if reached {
-		_, _ = r.notify(ctx, *original, render.MealDailyLimit(r.addMeal.DailyLimit()), nil)
+		_, _ = r.notify(ctx, *original, render.MealDailyLimit(r.addMeal.DailyLimit(author)), nil)
 		return
 	}
 	if previous.ID != "" && !r.supersedeMeal(ctx, previous, msg) {
@@ -172,7 +172,7 @@ func (r *Router) createMeal(ctx context.Context, source tg.Message, author useca
 		SourceMessageID: sourceMessageID,
 		MealDate:        time.Now().In(r.loc),
 	})
-	if rejection, ok := r.limitRejection(err); ok {
+	if rejection, ok := r.limitRejection(author, err); ok {
 		_, _ = r.notify(ctx, source, rejection, nil)
 		return
 	}
@@ -194,8 +194,8 @@ func (r *Router) createMeal(ctx context.Context, source tg.Message, author useca
 	}
 }
 
-func (r *Router) limitRejection(err error) (string, bool) {
-	limits := r.addMeal.Limits()
+func (r *Router) limitRejection(author usecase.AuthorizedAuthor, err error) (string, bool) {
+	limits := r.addMeal.Limits(author)
 	switch {
 	case errors.Is(err, domain.ErrDailyMealLimit):
 		return render.MealDailyLimit(limits.PerUserPerDay), true

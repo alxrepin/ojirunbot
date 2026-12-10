@@ -51,7 +51,29 @@ func TestAddMealDailyLimit(t *testing.T) {
 	}
 
 	unlimited := NewAddMeal(nil, nil, &countingMeals{created: 1000}, domain.MealLimits{}, loc)
-	if reached, _ := unlimited.LimitReached(ctx, author); reached || unlimited.DailyLimit() != 0 {
+	if reached, _ := unlimited.LimitReached(ctx, author); reached || unlimited.DailyLimit(author) != 0 {
 		t.Fatal("a zero limit disables the check")
+	}
+
+	custom := 25
+	vip := AuthorizedAuthor{User: domain.User{ID: "u2", DailyMealLimit: &custom}}
+	meals.created = 10
+	if reached, _ := addMeal.LimitReached(ctx, vip); reached || addMeal.DailyLimit(vip) != 25 {
+		t.Fatal("a per-user limit must override the global one")
+	}
+	if _, err := addMeal.CreateEntry(ctx, vip, AddMealInput{}); err != nil || meals.gotLimit != 25 {
+		t.Fatalf("CreateEntry must pass the per-user limit (limit=%d, err=%v)", meals.gotLimit, err)
+	}
+
+	zero := 0
+	free := AuthorizedAuthor{User: domain.User{ID: "u3", DailyMealLimit: &zero}}
+	if reached, _ := addMeal.LimitReached(ctx, free); reached {
+		t.Fatal("a per-user zero limit disables the check")
+	}
+
+	strict := 1
+	limited := AuthorizedAuthor{User: domain.User{ID: "u4", DailyMealLimit: &strict}}
+	if reached, _ := unlimited.LimitReached(ctx, limited); !reached {
+		t.Fatal("a per-user limit applies even when the global limit is off")
 	}
 }

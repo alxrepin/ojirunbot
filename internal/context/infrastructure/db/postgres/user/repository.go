@@ -23,7 +23,7 @@ func NewRepository(c *postgres.Client) *Repository {
 func (r *Repository) Upsert(ctx context.Context, telegramUserID int64, username, displayName string) (domain.User, error) {
 	var row user
 	err := r.pool.QueryRow(ctx, upsertQuery, telegramUserID, username, displayName).
-		Scan(&row.ID, &row.TelegramUserID, &row.Username, &row.DisplayName)
+		Scan(&row.ID, &row.TelegramUserID, &row.Username, &row.DisplayName, &row.DailyMealLimit)
 	if err != nil {
 		return domain.User{}, fmt.Errorf("upsert user: %w", err)
 	}
@@ -33,7 +33,7 @@ func (r *Repository) Upsert(ctx context.Context, telegramUserID int64, username,
 func (r *Repository) GetByTelegramID(ctx context.Context, telegramUserID int64) (domain.User, error) {
 	var row user
 	err := r.pool.QueryRow(ctx, selectByTelegramIDQuery, telegramUserID).
-		Scan(&row.ID, &row.TelegramUserID, &row.Username, &row.DisplayName)
+		Scan(&row.ID, &row.TelegramUserID, &row.Username, &row.DisplayName, &row.DailyMealLimit)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.User{}, domain.ErrUserNotFound
 	}
@@ -46,7 +46,7 @@ func (r *Repository) GetByTelegramID(ctx context.Context, telegramUserID int64) 
 func (r *Repository) GetByUsername(ctx context.Context, username string) (domain.User, error) {
 	var row user
 	err := r.pool.QueryRow(ctx, selectByUsernameQuery, username).
-		Scan(&row.ID, &row.TelegramUserID, &row.Username, &row.DisplayName)
+		Scan(&row.ID, &row.TelegramUserID, &row.Username, &row.DisplayName, &row.DailyMealLimit)
 	if errors.Is(err, pgx.ErrNoRows) {
 		return domain.User{}, domain.ErrUserNotFound
 	}

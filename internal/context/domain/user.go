@@ -7,6 +7,7 @@ type User struct {
 	TelegramUserID int64
 	Username       string
 	DisplayName    string
+	DailyMealLimit *int
 }
 
 func DisplayNameFor(firstName, lastName, username string) string {

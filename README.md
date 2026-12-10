@@ -108,7 +108,7 @@ That's it: PostgreSQL starts alongside, and migrations are applied when the bot 
 | `MAX_CONCURRENT_UPDATES` | `32` | updates processed concurrently |
 | `MAX_CONCURRENT_AI` | `4` | `meal` queue workers, i.e. parallel AI analyses |
 | `REPORT_WORKERS` | `2` | `report` queue workers |
-| `MAX_MEALS_PER_DAY` | `10` | meals per user per day; `0` disables the limit |
+| `MAX_MEALS_PER_DAY` | `10` | meals per user per day; `0` disables the limit; per-user override: `users.daily_meal_limit` (`NULL` — default, `0` — unlimited) |
 | `APP_ENV`, `LOG_LEVEL` | `local`, `info` | environment and log level |
 
 </details>

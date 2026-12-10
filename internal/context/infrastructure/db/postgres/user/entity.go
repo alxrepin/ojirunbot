@@ -7,6 +7,7 @@ type user struct {
 	TelegramUserID int64
 	Username       string
 	DisplayName    string
+	DailyMealLimit *int
 }
 
 func (u user) toDomain() domain.User {
@@ -15,5 +16,6 @@ func (u user) toDomain() domain.User {
 		TelegramUserID: u.TelegramUserID,
 		Username:       u.Username,
 		DisplayName:    u.DisplayName,
+		DailyMealLimit: u.DailyMealLimit,
 	}
 }

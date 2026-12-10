@@ -46,12 +46,12 @@ func NewAddMeal(users userReader, profiles profileReader, meals mealCreator, lim
 	return &AddMeal{users: users, profiles: profiles, meals: meals, limits: limits, loc: loc}
 }
 
-func (uc *AddMeal) DailyLimit() int {
-	return max(uc.limits.PerUserPerDay, 0)
+func (uc *AddMeal) DailyLimit(author AuthorizedAuthor) int {
+	return max(uc.Limits(author).PerUserPerDay, 0)
 }
 
-func (uc *AddMeal) Limits() domain.MealLimits {
-	return uc.limits
+func (uc *AddMeal) Limits(author AuthorizedAuthor) domain.MealLimits {
+	return uc.limits.For(author.User)
 }
 
 func (uc *AddMeal) Authorize(ctx context.Context, telegramUserID int64) (AuthorizedAuthor, error) {
@@ -67,18 +67,19 @@ func (uc *AddMeal) Authorize(ctx context.Context, telegramUserID int64) (Authori
 }
 
 func (uc *AddMeal) LimitReached(ctx context.Context, author AuthorizedAuthor) (bool, error) {
-	if uc.limits.PerUserPerDay <= 0 {
+	limit := uc.DailyLimit(author)
+	if limit <= 0 {
 		return false, nil
 	}
 	created, err := uc.meals.CountCreatedSince(ctx, author.User.ID, uc.dayStart())
 	if err != nil {
 		return false, err
 	}
-	return created >= uc.limits.PerUserPerDay, nil
+	return created >= limit, nil
 }
 
 func (uc *AddMeal) CreateEntry(ctx context.Context, author AuthorizedAuthor, in AddMealInput) (domain.MealEntry, error) {
-	return uc.meals.CreateEntryWithinLimit(ctx, author.User.ID, in.ChatID, in.SourceMessageID, in.MealDate, uc.dayStart(), uc.limits)
+	return uc.meals.CreateEntryWithinLimit(ctx, author.User.ID, in.ChatID, in.SourceMessageID, in.MealDate, uc.dayStart(), uc.Limits(author))
 }
 
 func (uc *AddMeal) dayStart() time.Time {
